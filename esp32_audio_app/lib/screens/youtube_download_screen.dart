@@ -14,6 +14,7 @@ class YoutubeDownloadScreen extends StatefulWidget {
 
 class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
+  String _selectedGenre = 'Lofi Chill';
 
   static const List<String> _quickGenres = [
     'Lofi Chill',
@@ -32,6 +33,7 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
 
   Future<void> _performSearch(String query) async {
     _searchCtrl.text = query;
+    setState(() => _selectedGenre = query);
     FocusScope.of(context).unfocus();
     await context.read<SpeakerController>().searchYoutube(query);
   }
@@ -45,7 +47,7 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
       SnackBar(
         content: Text(
           ok
-              ? 'Đã tải "${FilenameNormalizer.normalizeForSd(track.title)}" lên thẻ SD của loa!'
+              ? 'Đã tải "${FilenameNormalizer.normalizeForSd(track.title)}" lên thẻ SD của loa.'
               : (controller.uploadTask.errorMessage ??
                   'Không thể tải bài hát từ YouTube.'),
         ),
@@ -58,246 +60,230 @@ class _YoutubeDownloadScreenState extends State<YoutubeDownloadScreen> {
     final controller = context.watch<SpeakerController>();
     final task = controller.uploadTask;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tìm nhạc YouTube & Tải lên loa'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _searchCtrl,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: _performSearch,
-                  decoration: InputDecoration(
-                    hintText: 'Nhập tên bài hát, ca sĩ trên YouTube...',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _searchCtrl.text.isEmpty
-                        ? null
-                        : IconButton(
-                            onPressed: () {
-                              _searchCtrl.clear();
-                              setState(() {});
-                            },
-                            icon: const Icon(Icons.clear_rounded),
-                          ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: 10),
-              FilledButton(
-                onPressed: controller.isSearchingYoutube
-                    ? null
-                    : () => _performSearch(_searchCtrl.text),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 15,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: controller.isSearchingYoutube
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+      children: [
+        const Text('Tìm nhạc từ YouTube', style: AppType.heading),
+        const SizedBox(height: 6),
+        const Text(
+          'Tìm kiếm trực tiếp và đẩy tệp âm thanh lên thẻ nhớ MicroSD trên loa ESP32-C3.',
+          style: AppType.small,
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _searchCtrl,
+                style: AppType.body,
+                textInputAction: TextInputAction.search,
+                onSubmitted: _performSearch,
+                decoration: InputDecoration(
+                  hintText: 'Nhập tên bài hát hoặc ca sĩ trên YouTube...',
+                  prefixIcon:
+                      const Icon(Icons.search_rounded, color: AppColors.inkMuted),
+                  suffixIcon: _searchCtrl.text.isEmpty
+                      ? null
+                      : IconButton(
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.clear_rounded,
+                              color: AppColors.inkMuted),
                         ),
-                      )
-                    : const Text('Tìm'),
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _quickGenres.map((genre) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ActionChip(
-                    label: Text(genre),
-                    backgroundColor: AppColors.bgSurface,
-                    side: const BorderSide(color: AppColors.border),
-                    onPressed: () => _performSearch(genre),
-                  ),
-                );
-              }).toList(),
             ),
-          ),
-          if (controller.youtubeNote != null) ...[
-            const SizedBox(height: 10),
-            AppSurfaceCard(
-              backgroundColor: AppColors.bgCard,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 18, color: AppColors.primaryBright),
-                  const SizedBox(width: 8),
-                  Expanded(
+            const SizedBox(width: 10),
+            FilledButton(
+              onPressed: controller.isSearchingYoutube
+                  ? null
+                  : () => _performSearch(_searchCtrl.text),
+              style: FilledButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              ),
+              child: controller.isSearchingYoutube
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('Tìm'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Non-button underline text filter bar (zero chip walls)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _quickGenres.map((genre) {
+              final active = _selectedGenre == genre;
+              return Padding(
+                padding: const EdgeInsets.only(right: 18),
+                child: InkWell(
+                  onTap: () => _performSearch(genre),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: active
+                              ? AppColors.accent
+                              : Colors.transparent,
+                          width: 2,
+                        ),
+                      ),
+                    ),
                     child: Text(
-                      controller.youtubeNote!,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
+                      genre,
+                      style: (active ? AppType.smallStrong : AppType.small)
+                          .copyWith(
+                        color:
+                            active ? AppColors.inkPrimary : AppColors.inkMuted,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-          if (task.isFromYoutube && task.stage != UploadStage.idle) ...[
-            const SizedBox(height: 14),
-            _YoutubeTransferCard(
-              task: task,
-              onCancel: controller.cancelUpload,
-            ),
-          ],
-          const SizedBox(height: 16),
-          const Text(
-            'Kết quả tìm kiếm YouTube',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 10),
-          if (controller.isSearchingYoutube && controller.youtubeResults.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (controller.youtubeResults.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Text(
-                  'Nhập từ khóa để tìm nhạc trên YouTube.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-            )
-          else
-            ...controller.youtubeResults.map((track) {
-              final normalized = FilenameNormalizer.normalizeForSd(track.title);
-              return AppSurfaceCard(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: SizedBox(
-                            width: 96,
-                            height: 60,
-                            child: Image.network(
-                              track.thumbnailUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: AppColors.bgCard,
-                                child: const Icon(
-                                  Icons.ondemand_video_rounded,
-                                  color: AppColors.danger,
-                                  size: 30,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                track.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${track.author} • ${track.durationLabel} • ~${track.estimatedSizeMb} MB',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'SD: $normalized',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.wifiGreen,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton.icon(
-                          onPressed: task.isActive
-                              ? null
-                              : () => _startYoutubeUpload(track),
-                          icon: const Icon(Icons.download_for_offline_rounded,
-                              size: 18),
-                          label: const Text('Tải lên loa'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
               );
-            }),
+            }).toList(),
+          ),
+        ),
+        if (controller.youtubeNote != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            controller.youtubeNote!,
+            style: AppType.small,
+          ),
         ],
-      ),
+        if (task.isFromYoutube && task.stage != UploadStage.idle) ...[
+          const SizedBox(height: 16),
+          _YoutubeTransferWell(
+            task: task,
+            onCancel: controller.cancelUpload,
+          ),
+        ],
+        const SizedBox(height: 18),
+        if (controller.isSearchingYoutube && controller.youtubeResults.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.accent),
+            ),
+          )
+        else if (controller.youtubeResults.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Center(
+              child: Text(
+                'Nhập từ khóa để tìm nhạc trên YouTube.',
+                style: AppType.body.copyWith(color: AppColors.inkMuted),
+              ),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.bgSurface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: List.generate(controller.youtubeResults.length, (i) {
+                final track = controller.youtubeResults[i];
+                final normalized =
+                    FilenameNormalizer.normalizeForSd(track.title);
+                return Column(
+                  children: [
+                    if (i > 0)
+                      const Divider(height: 1, color: AppColors.hairline),
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SizedBox(
+                              width: 96,
+                              height: 54,
+                              child: Image.network(
+                                track.thumbnailUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: AppColors.bgWell,
+                                  child: const Icon(
+                                    Icons.ondemand_video_rounded,
+                                    color: AppColors.inkMuted,
+                                    size: 26,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  track.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppType.bodyStrong,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${track.author} · ${track.durationLabel} · ~${track.estimatedSizeMb} MB',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppType.tabular(AppType.small),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Tệp SD: $normalized',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppType.small.copyWith(
+                                    color: AppColors.semanticOk,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          OutlinedButton(
+                            onPressed: task.isActive
+                                ? null
+                                : () => _startYoutubeUpload(track),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                            ),
+                            child: const Text('Tải lên loa'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _YoutubeTransferCard extends StatelessWidget {
-  const _YoutubeTransferCard({
+class _YoutubeTransferWell extends StatelessWidget {
+  const _YoutubeTransferWell({
     required this.task,
     required this.onCancel,
   });
@@ -307,127 +293,60 @@ class _YoutubeTransferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppSurfaceCard(
-      backgroundColor: AppColors.bgCard,
-      borderColor: AppColors.primary.alphaPct(0.5),
+    final isFailed = task.stage == UploadStage.failed;
+    final isDone = task.stage == UploadStage.completed;
+    final barColor = isFailed
+        ? AppColors.semanticDanger
+        : isDone
+            ? AppColors.semanticOk
+            : AppColors.accent;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.bgWell,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.sync_rounded,
-                  color: AppColors.primaryBright, size: 20),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   task.normalizedName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppType.bodyStrong,
                 ),
               ),
               if (task.isActive)
                 TextButton(
                   onPressed: onCancel,
-                  child: const Text(
+                  child: Text(
                     'Hủy',
-                    style: TextStyle(color: AppColors.danger),
+                    style: AppType.smallStrong
+                        .copyWith(color: AppColors.semanticDanger),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          _StageRow(
-            label: '1. Tải luồng âm thanh từ YouTube',
-            done: task.stage.index > UploadStage.fetchingYoutube.index,
-            active: task.stage == UploadStage.fetchingYoutube,
-          ),
-          _StageRow(
-            label: '2. Đóng gói chuẩn MP3 & bỏ dấu tên tệp',
-            done: task.stage.index > UploadStage.convertingMp3.index,
-            active: task.stage == UploadStage.convertingMp3,
-          ),
-          _StageRow(
-            label: '3. Ghi từng gói 4 KB lên thẻ SD ESP32-C3',
-            done: task.stage == UploadStage.completed,
-            active: task.stage == UploadStage.uploadingToEsp,
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               value: task.progress,
-              minHeight: 6,
-              backgroundColor: AppColors.border,
-              color: task.stage == UploadStage.failed
-                  ? AppColors.danger
-                  : task.stage == UploadStage.completed
-                      ? AppColors.wifiGreen
-                      : AppColors.primaryBright,
+              minHeight: 4,
+              backgroundColor: AppColors.hairline,
+              color: barColor,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            task.stage == UploadStage.failed
+            isFailed
                 ? (task.errorMessage ?? 'Thất bại')
-                : '${task.stage.label} (${(task.progress * 100).round()}%${task.speedKbps > 0 ? ' • ${task.speedKbps.toStringAsFixed(0)} KB/s' : ''})',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StageRow extends StatelessWidget {
-  const _StageRow({
-    required this.label,
-    required this.done,
-    required this.active,
-  });
-
-  final String label;
-  final bool done;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = done
-        ? AppColors.wifiGreen
-        : active
-            ? AppColors.primaryBright
-            : AppColors.textSecondary;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        children: [
-          Icon(
-            done
-                ? Icons.check_circle_rounded
-                : active
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded,
-            size: 16,
-            color: color,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: done || active
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
-                fontSize: 12.5,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
+                : '${task.stage.label} (${(task.progress * 100).round()}%${task.speedKbps > 0 ? ' · ${task.speedKbps.toStringAsFixed(0)} KB/s' : ''})',
+            style: AppType.tabular(AppType.small),
           ),
         ],
       ),

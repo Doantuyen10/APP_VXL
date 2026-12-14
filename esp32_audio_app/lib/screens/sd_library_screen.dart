@@ -25,9 +25,10 @@ class _SdLibraryScreenState extends State<SdLibraryScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.bgSurface,
-        title: const Text('Xóa bài hát khỏi thẻ SD?'),
+        title: const Text('Xóa bài hát khỏi thẻ SD', style: AppType.heading),
         content: Text(
           'Tệp "${track.fileName}" sẽ bị xóa khỏi thẻ MicroSD trên loa ESP32-C3.',
+          style: AppType.body,
         ),
         actions: [
           TextButton(
@@ -36,8 +37,10 @@ class _SdLibraryScreenState extends State<SdLibraryScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-            child: const Text('Xóa'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.semanticDanger,
+            ),
+            child: const Text('Xóa tệp'),
           ),
         ],
       ),
@@ -61,200 +64,164 @@ class _SdLibraryScreenState extends State<SdLibraryScreen> {
           track.fileName.toLowerCase().contains(q);
     }).toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Thư viện thẻ MicroSD'),
-        actions: [
-          IconButton(
-            tooltip: 'Quét lại danh sách bài',
-            onPressed: controller.rescanSd,
-            icon: const Icon(Icons.refresh_rounded),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+      children: [
+        // Direct section heading + Single primary action
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Expanded(
+              child: Text('Thẻ nhớ MicroSD', style: AppType.heading),
+            ),
+            IconButton(
+              tooltip: 'Quét lại danh sách bài',
+              onPressed: controller.rescanSd,
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.inkMuted),
+            ),
+            const SizedBox(width: 4),
+            FilledButton.icon(
+              onPressed: () => UploadMusicSheet.show(context),
+              icon: const Icon(Icons.upload_file_rounded, size: 18),
+              label: const Text('Tải nhạc lên loa'),
+              style: FilledButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Text(
+              '${controller.tracks.length} tệp nhạc sẵn sàng qua SPI2',
+              style: AppType.tabular(AppType.small),
+            ),
+            const Spacer(),
+            Text(
+              '${s.sdUsedMb.toStringAsFixed(1)} MB / ${(s.sdTotalMb / 1024).toStringAsFixed(1)} GB',
+              style: AppType.tabular(AppType.small),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(
+            value: usedRatio,
+            minHeight: 3,
+            backgroundColor: AppColors.hairline,
+            color: AppColors.inkPrimary,
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => UploadMusicSheet.show(context),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.upload_file_rounded),
-        label: const Text('Tải nhạc lên loa'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-        children: [
-          AppSurfaceCard(
-            padding: const EdgeInsets.all(14),
+        ),
+        const SizedBox(height: 18),
+        TextField(
+          onChanged: (v) => setState(() => _searchQuery = v),
+          style: AppType.body,
+          decoration: const InputDecoration(
+            hintText: 'Tìm bài hát hoặc tên tệp trên thẻ SD...',
+            prefixIcon: Icon(Icons.search_rounded, color: AppColors.inkMuted),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (filteredTracks.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48),
+            child: Center(
+              child: Text(
+                'Không có bài hát nào phù hợp.',
+                style: AppType.body.copyWith(color: AppColors.inkMuted),
+              ),
+            ),
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.bgSurface,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+              children: List.generate(filteredTracks.length, (index) {
+                final track = filteredTracks[index];
+                final isCurrent = s.source == AudioSourceMode.sd &&
+                    s.currentTrackId == track.id;
+                return Column(
                   children: [
-                    const Icon(Icons.sd_storage_rounded,
-                        color: AppColors.wifiGreen),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Thẻ MicroSD FAT32',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
+                    if (index > 0)
+                      const Divider(height: 1, color: AppColors.hairline),
+                    InkWell(
+                      onTap: () => controller.selectTrack(track),
+                      borderRadius: BorderRadius.vertical(
+                        top: index == 0
+                            ? const Radius.circular(12)
+                            : Radius.zero,
+                        bottom: index == filteredTracks.length - 1
+                            ? const Radius.circular(12)
+                            : Radius.zero,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 3,
+                              height: 36,
+                              margin: const EdgeInsets.only(right: 14),
+                              decoration: BoxDecoration(
+                                color: isCurrent
+                                    ? AppColors.accent
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    track.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppType.bodyStrong.copyWith(
+                                      color: isCurrent
+                                          ? AppColors.accent
+                                          : AppColors.inkPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${track.format} · ${track.durationLabel} · ${FilenameNormalizer.formatBytes(track.sizeBytes)} · ${track.fileName}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppType.tabular(AppType.small),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Xóa bài hát',
+                              onPressed: () =>
+                                  _confirmDelete(context, controller, track),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: AppColors.inkMuted,
+                                size: 20,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    Text(
-                      '${s.sdUsedMb.toStringAsFixed(1)} MB / ${(s.sdTotalMb / 1024).toStringAsFixed(1)} GB',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12.5,
-                      ),
-                    ),
                   ],
-                ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: usedRatio,
-                    minHeight: 6,
-                    backgroundColor: AppColors.border,
-                    color: AppColors.wifiGreen,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${controller.tracks.length} tệp nhạc sẵn sàng phát qua SPI2',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+                );
+              }),
             ),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            onChanged: (v) => setState(() => _searchQuery = v),
-            decoration: const InputDecoration(
-              hintText: 'Tìm bài hát trên thẻ SD...',
-              prefixIcon: Icon(Icons.search_rounded),
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (filteredTracks.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Text(
-                  'Không có bài hát nào phù hợp.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-            )
-          else
-            ...filteredTracks.map((track) {
-              final isCurrent = s.source == AudioSourceMode.sd &&
-                  s.currentTrackId == track.id;
-              return AppSurfaceCard(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                backgroundColor:
-                    isCurrent ? AppColors.bgCard : AppColors.bgSurface,
-                borderColor: isCurrent
-                    ? AppColors.wifiGreen.alphaPct(0.65)
-                    : AppColors.border,
-                onTap: () => controller.selectTrack(track),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: (isCurrent
-                                ? AppColors.wifiGreen
-                                : AppColors.primary)
-                            .alphaPct(0.16),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        isCurrent
-                            ? Icons.equalizer_rounded
-                            : Icons.music_note_rounded,
-                        color: isCurrent
-                            ? AppColors.wifiGreen
-                            : AppColors.primaryBright,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isCurrent
-                                  ? AppColors.wifiGreen
-                                  : AppColors.textPrimary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                margin: const EdgeInsets.only(right: 6),
-                                decoration: BoxDecoration(
-                                  color: AppColors.bgDeep,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  track.format,
-                                  style: const TextStyle(
-                                    color: AppColors.primaryBright,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  '${FilenameNormalizer.formatBytes(track.sizeBytes)} • ${track.fileName}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Xóa bài hát',
-                      onPressed: () =>
-                          _confirmDelete(context, controller, track),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-        ],
-      ),
+      ],
     );
   }
 }

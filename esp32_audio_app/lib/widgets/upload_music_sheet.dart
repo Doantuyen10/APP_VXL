@@ -15,7 +15,7 @@ class UploadMusicSheet extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.bgSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => const UploadMusicSheet(),
     );
@@ -86,7 +86,7 @@ class _UploadMusicSheetState extends State<UploadMusicSheet> {
       SnackBar(
         content: Text(
           ok
-              ? 'Đã tải "${FilenameNormalizer.normalizeForSd(_selectedName!)}" lên thẻ SD của loa!'
+              ? 'Đã tải "${FilenameNormalizer.normalizeForSd(_selectedName!)}" lên thẻ SD của loa.'
               : (controller.uploadTask.errorMessage ?? 'Tải tệp thất bại.'),
         ),
       ),
@@ -115,50 +115,33 @@ class _UploadMusicSheetState extends State<UploadMusicSheet> {
         children: [
           Center(
             child: Container(
-              width: 42,
+              width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: AppColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Tải nhạc lên thẻ SD của loa',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          const Text('Tải nhạc lên thẻ SD của loa', style: AppType.heading),
           const SizedBox(height: 6),
           const Text(
-            'Hỗ trợ định dạng MP3 và WAV. Tên tệp tiếng Việt sẽ tự động bỏ dấu để hiển thị chuẩn trên màn hình ST7789.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            'Hỗ trợ định dạng MP3 và WAV. Tên tệp tiếng Việt tự động bỏ dấu để hiển thị trên màn hình ST7789.',
+            style: AppType.small,
           ),
           const SizedBox(height: 14),
           if (isSdPlaying)
-            AppSurfaceCard(
-              backgroundColor: AppColors.warning.alphaPct(0.12),
-              borderColor: AppColors.warning.alphaPct(0.45),
+            Container(
               padding: const EdgeInsets.all(12),
               margin: const EdgeInsets.only(bottom: 14),
-              child: const Row(
-                children: [
-                  Icon(Icons.info_outline_rounded,
-                      color: AppColors.warning, size: 20),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Phát nhạc từ thẻ SD sẽ tự động tạm dừng trong lúc ghi tệp để tránh tranh chấp bus SPI trên ESP32-C3.',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                  ),
-                ],
+              decoration: BoxDecoration(
+                color: AppColors.bgWell,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Text(
+                'Phát nhạc từ thẻ SD sẽ tự động tạm dừng trong lúc ghi tệp để tránh tranh chấp bus SPI trên ESP32-C3.',
+                style: AppType.small,
               ),
             ),
           Row(
@@ -166,32 +149,17 @@ class _UploadMusicSheetState extends State<UploadMusicSheet> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _pickLocalFile,
-                  icon: const Icon(Icons.folder_open_rounded),
-                  label: const Text('Chọn file từ máy'),
+                  icon: const Icon(Icons.folder_open_rounded, size: 18),
+                  label: const Text('Chọn tệp từ máy'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primaryBright,
-                    side: const BorderSide(color: AppColors.primary),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
-              OutlinedButton.icon(
+              TextButton(
                 onPressed: _pickDemoFile,
-                icon: const Icon(Icons.science_outlined, size: 18),
-                label: const Text('File mẫu'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
-                  side: const BorderSide(color: AppColors.border),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
+                child: const Text('Chọn file mẫu'),
               ),
             ],
           ),
@@ -199,50 +167,42 @@ class _UploadMusicSheetState extends State<UploadMusicSheet> {
             const SizedBox(height: 10),
             Text(
               _validationError!,
-              style: const TextStyle(color: AppColors.danger, fontSize: 13),
+              style: AppType.small.copyWith(color: AppColors.semanticDanger),
             ),
           ],
           if (_selectedName != null) ...[
             const SizedBox(height: 14),
-            AppSurfaceCard(
-              backgroundColor: AppColors.bgCard,
+            Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.bgWell,
+                borderRadius: BorderRadius.circular(10),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.audio_file_rounded,
-                          color: AppColors.primaryBright),
-                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _selectedName!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppType.bodyStrong,
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         FilenameNormalizer.formatBytes(_selectedSize),
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
+                        style: AppType.tabular(AppType.small),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Text(
                     'Tên lưu trên thẻ SD: $normalized',
-                    style: const TextStyle(
-                      color: AppColors.wifiGreen,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppType.small.copyWith(color: AppColors.semanticOk),
                   ),
                 ],
               ),
@@ -251,18 +211,13 @@ class _UploadMusicSheetState extends State<UploadMusicSheet> {
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: FilledButton(
               onPressed: _selectedName == null ? null : _startUpload,
-              icon: const Icon(Icons.cloud_upload_rounded),
-              label: const Text('Bắt đầu tải lên ESP32-C3 (gói 4 KB)'),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                disabledBackgroundColor: AppColors.border,
+                disabledBackgroundColor: AppColors.hairline,
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
+              child: const Text('Tải lên ESP32-C3 (gói 4 KB)'),
             ),
           ),
         ],

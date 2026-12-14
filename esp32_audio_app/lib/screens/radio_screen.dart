@@ -13,7 +13,7 @@ class RadioScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.bgSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => const _AddRadioStationSheet(),
     );
@@ -25,212 +25,133 @@ class RadioScreen extends StatelessWidget {
     final s = controller.state;
     final activeStation = controller.currentStation;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Radio Internet (HTTP MP3)'),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddStationSheet(context),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Thêm kênh Radio'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-        children: [
-          if (activeStation != null)
-            AppSurfaceCard(
-              backgroundColor: AppColors.bgCard,
-              borderColor: AppColors.primary.alphaPct(0.55),
-              margin: const EdgeInsets.only(bottom: 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.alphaPct(0.2),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.podcasts_rounded,
-                      color: AppColors.primaryBright,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              margin: const EdgeInsets.only(right: 8),
-                              decoration: BoxDecoration(
-                                color: s.source == AudioSourceMode.radio
-                                    ? AppColors.danger.alphaPct(0.22)
-                                    : AppColors.border,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                s.source == AudioSourceMode.radio
-                                    ? 'ĐANG PHÁT'
-                                    : 'ĐÀI ĐÃ CHỌN',
-                                style: TextStyle(
-                                  color: s.source == AudioSourceMode.radio
-                                      ? AppColors.danger
-                                      : AppColors.textSecondary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                activeStation.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          activeStation.url,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Expanded(
+              child: Text('Radio Internet', style: AppType.heading),
+            ),
+            FilledButton.icon(
+              onPressed: () => _showAddStationSheet(context),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Thêm kênh Radio'),
+              style: FilledButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
             ),
-          const Text(
-            'Danh sách kênh Radio',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15.5,
-              fontWeight: FontWeight.w700,
-            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          activeStation != null
+              ? (s.source == AudioSourceMode.radio
+                  ? 'Đang phát: ${activeStation.name} · ${activeStation.genre}'
+                  : 'Đài đã chọn: ${activeStation.name} · ${activeStation.genre}')
+              : 'Danh sách luồng phát HTTP MP3 cho ESP32-C3',
+          style: AppType.small,
+        ),
+        const SizedBox(height: 18),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.bgSurface,
+            borderRadius: BorderRadius.circular(12),
           ),
-          const SizedBox(height: 10),
-          ...controller.stations.map((station) {
-            final isPlayingThis = s.source == AudioSourceMode.radio &&
-                s.currentStationId == station.id;
-            return AppSurfaceCard(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              backgroundColor:
-                  isPlayingThis ? AppColors.bgCard : AppColors.bgSurface,
-              borderColor: isPlayingThis
-                  ? AppColors.primaryBright.alphaPct(0.65)
-                  : AppColors.border,
-              onTap: () => controller.selectStation(station),
-              child: Row(
+          child: Column(
+            children: List.generate(controller.stations.length, (index) {
+              final station = controller.stations[index];
+              final isPlayingThis = s.source == AudioSourceMode.radio &&
+                  s.currentStationId == station.id;
+              return Column(
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: (isPlayingThis
-                              ? AppColors.primaryBright
-                              : AppColors.textSecondary)
-                          .alphaPct(0.15),
-                      borderRadius: BorderRadius.circular(12),
+                  if (index > 0)
+                    const Divider(height: 1, color: AppColors.hairline),
+                  InkWell(
+                    onTap: () => controller.selectStation(station),
+                    borderRadius: BorderRadius.vertical(
+                      top: index == 0
+                          ? const Radius.circular(12)
+                          : Radius.zero,
+                      bottom: index == controller.stations.length - 1
+                          ? const Radius.circular(12)
+                          : Radius.zero,
                     ),
-                    child: Icon(
-                      isPlayingThis
-                          ? Icons.graphic_eq_rounded
-                          : Icons.radio_rounded,
-                      color: isPlayingThis
-                          ? AppColors.primaryBright
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                station.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isPlayingThis
-                                      ? AppColors.primaryBright
-                                      : AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 3,
+                            height: 36,
+                            margin: const EdgeInsets.only(right: 14),
+                            decoration: BoxDecoration(
+                              color: isPlayingThis
+                                  ? AppColors.accent
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(2),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.bgDeep,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                station.genre,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 10.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          station.url,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (station.isCustom)
-                    IconButton(
-                      tooltip: 'Xóa kênh tùy chỉnh',
-                      onPressed: () => controller.deleteRadioStation(station),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.textSecondary,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  station.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppType.bodyStrong.copyWith(
+                                    color: isPlayingThis
+                                        ? AppColors.accent
+                                        : AppColors.inkPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${station.genre} · ${station.url}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppType.small,
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (station.isCustom)
+                            IconButton(
+                              tooltip: 'Xóa kênh tùy chỉnh',
+                              onPressed: () =>
+                                  controller.deleteRadioStation(station),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: AppColors.inkMuted,
+                                size: 20,
+                              ),
+                            )
+                          else
+                            Icon(
+                              isPlayingThis
+                                  ? Icons.equalizer_rounded
+                                  : Icons.play_arrow_rounded,
+                              color: isPlayingThis
+                                  ? AppColors.accent
+                                  : AppColors.inkMuted,
+                              size: 20,
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                 ],
-              ),
-            );
-          }),
-        ],
-      ),
+              );
+            }),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -299,10 +220,10 @@ class _AddRadioStationSheetState extends State<_AddRadioStationSheet> {
           children: [
             Center(
               child: Container(
-                width: 42,
+                width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: AppColors.hairline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -311,14 +232,7 @@ class _AddRadioStationSheetState extends State<_AddRadioStationSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Thêm kênh Radio mới',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                const Text('Thêm kênh Radio mới', style: AppType.heading),
                 TextButton(
                   onPressed: () {
                     _nameCtrl.text = 'Chillout Radio HTTP';
@@ -330,61 +244,56 @@ class _AddRadioStationSheetState extends State<_AddRadioStationSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _nameCtrl,
+              style: AppType.body,
               decoration: const InputDecoration(
                 labelText: 'Tên đài Radio',
-                hintText: 'Ví dụ: VOV Giao thông / Jazz FM',
+                hintText: 'Ví dụ: VOV Giao thông hoặc Jazz FM',
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Vui lòng nhập tên đài' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? 'Vui lòng nhập tên đài'
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _urlCtrl,
+              style: AppType.body,
               onChanged: (v) => setState(() => _currentUrl = v),
               keyboardType: TextInputType.url,
               decoration: const InputDecoration(
-                labelText: 'URL Stream (khuyên dùng http://...mp3)',
+                labelText: 'Địa chỉ stream HTTP MP3',
                 hintText: 'http://example.com:8000/stream.mp3',
               ),
               validator: (v) {
                 final text = (v ?? '').trim();
-                if (text.isEmpty) return 'Vui lòng nhập URL stream';
-                if (!text.startsWith('http://') && !text.startsWith('https://')) {
-                  return 'URL phải bắt đầu bằng http:// hoặc https://';
+                if (text.isEmpty) return 'Vui lòng nhập đường dẫn stream';
+                if (!text.startsWith('http://') &&
+                    !text.startsWith('https://')) {
+                  return 'Đường dẫn phải bắt đầu bằng http:// hoặc https://';
                 }
                 return null;
               },
             ),
             if (_hasTlsOrAacWarning) ...[
               const SizedBox(height: 10),
-              AppSurfaceCard(
-                backgroundColor: AppColors.warning.alphaPct(0.12),
-                borderColor: AppColors.warning.alphaPct(0.5),
-                padding: const EdgeInsets.all(10),
-                child: const Row(
-                  children: [
-                    Icon(Icons.warning_amber_rounded,
-                        color: AppColors.warning, size: 18),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Lưu ý phần cứng: ESP32-C3 (400 KB RAM, không PSRAM) tối ưu cho HTTP MP3 không mã hóa TLS. Luồng HTTPS hoặc AAC/HLS có thể không giải mã được.',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.semanticWarning.alphaPct(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'ESP32-C3 tối ưu cho HTTP MP3 không mã hóa TLS. Luồng HTTPS hoặc AAC/HLS có thể không giải mã được trên RAM nội bộ.',
+                  style: AppType.small.copyWith(color: AppColors.inkPrimary),
                 ),
               ),
             ],
             const SizedBox(height: 12),
             TextFormField(
               controller: _genreCtrl,
+              style: AppType.body,
               decoration: const InputDecoration(
                 labelText: 'Thể loại (tùy chọn)',
                 hintText: 'Ví dụ: Jazz, Tin tức, Lofi',
@@ -393,17 +302,12 @@ class _AddRadioStationSheetState extends State<_AddRadioStationSheet> {
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
-              child: FilledButton.icon(
+              child: FilledButton(
                 onPressed: _submit,
-                icon: const Icon(Icons.save_rounded),
-                label: const Text('Lưu & Thêm vào danh sách'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
                 ),
+                child: const Text('Lưu và thêm vào danh sách'),
               ),
             ),
           ],

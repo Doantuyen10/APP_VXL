@@ -230,12 +230,12 @@ class SpeakerController extends ChangeNotifier {
         final t = currentTrack;
         return t == null
             ? 'Thẻ MicroSD FAT32'
-            : '${t.format} • ${t.fileName}';
+            : '${t.format} · ${t.fileName}';
       case AudioSourceMode.radio:
         final s = currentStation;
         return s == null
             ? 'HTTP MP3 Stream'
-            : '${s.genre} • HTTP MP3';
+            : '${s.genre} · HTTP MP3';
       case AudioSourceMode.bluetooth:
         return _state.btConnected
             ? 'Relay GPIO7: Bật module BT ngoài (A2DP)'

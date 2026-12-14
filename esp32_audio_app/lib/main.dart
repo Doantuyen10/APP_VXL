@@ -27,9 +27,9 @@ class Esp32AudioApp extends StatelessWidget {
     return ChangeNotifierProvider<SpeakerController>(
       create: (_) => SpeakerController(mediaHandler: mediaHandler)..initialize(),
       child: MaterialApp(
-        title: 'ESP32-C3 Audio',
+        title: 'ESP32 Audio',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.lightTheme,
         home: const MainShellScreen(),
       ),
     );

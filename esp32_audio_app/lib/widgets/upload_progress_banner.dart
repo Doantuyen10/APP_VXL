@@ -19,18 +19,18 @@ class UploadProgressBanner extends StatelessWidget {
     final isFailed = task.stage == UploadStage.failed;
     final isDone = task.stage == UploadStage.completed;
     final accent = isFailed
-        ? AppColors.danger
+        ? AppColors.semanticDanger
         : isDone
-            ? AppColors.wifiGreen
-            : AppColors.primaryBright;
+            ? AppColors.semanticOk
+            : AppColors.accent;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+      margin: const EdgeInsets.fromLTRB(20, 10, 20, 2),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.bgCard,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.alphaPct(0.55)),
+        color: AppColors.bgSurface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,18 +38,6 @@ class UploadProgressBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                isFailed
-                    ? Icons.error_outline_rounded
-                    : isDone
-                        ? Icons.check_circle_rounded
-                        : task.isFromYoutube
-                            ? Icons.ondemand_video_rounded
-                            : Icons.upload_rounded,
-                color: accent,
-                size: 18,
-              ),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   task.normalizedName.isNotEmpty
@@ -57,11 +45,7 @@ class UploadProgressBanner extends StatelessWidget {
                       : task.originalName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppType.smallStrong,
                 ),
               ),
               if (task.isActive)
@@ -72,9 +56,10 @@ class UploadProgressBanner extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text(
+                  child: Text(
                     'Hủy',
-                    style: TextStyle(color: AppColors.danger, fontSize: 12),
+                    style: AppType.smallStrong
+                        .copyWith(color: AppColors.semanticDanger),
                   ),
                 )
               else
@@ -83,45 +68,41 @@ class UploadProgressBanner extends StatelessWidget {
                   child: const Icon(
                     Icons.close_rounded,
                     size: 18,
-                    color: AppColors.textSecondary,
+                    color: AppColors.inkMuted,
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Text(
-                  isFailed ? (task.errorMessage ?? task.stage.label) : task.stage.label,
+                  isFailed
+                      ? (task.errorMessage ?? task.stage.label)
+                      : task.stage.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11.5,
-                  ),
+                  style: AppType.small,
                 ),
               ),
               if (task.speedKbps > 0 && task.isActive)
                 Text(
-                  '${task.speedKbps.toStringAsFixed(0)} KB/s • ${(task.progress * 100).round()}%',
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  '${task.speedKbps.toStringAsFixed(0)} KB/s · ${(task.progress * 100).round()}%',
+                  style: AppType.tabular(AppType.smallStrong)
+                      .copyWith(color: accent),
                 ),
             ],
           ),
           if (task.isActive) ...[
             const SizedBox(height: 6),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
                 value: task.progress,
-                minHeight: 4,
-                backgroundColor: AppColors.border,
+                minHeight: 3,
+                backgroundColor: AppColors.hairline,
                 color: accent,
               ),
             ),

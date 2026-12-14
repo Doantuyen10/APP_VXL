@@ -21,89 +21,30 @@ class MiniPlayerBar extends StatelessWidget {
     return GestureDetector(
       onTap: onTapExpand,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.bgCard,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary.alphaPct(0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.alphaPct(0.35),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+        decoration: const BoxDecoration(
+          color: AppColors.bgSurface,
+          border: Border(top: BorderSide(color: AppColors.hairline)),
         ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.primary.alphaPct(0.18),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                s.source == AudioSourceMode.radio
-                    ? Icons.radio_rounded
-                    : s.source == AudioSourceMode.bluetooth
-                        ? Icons.bluetooth_audio_rounded
-                        : Icons.music_note_rounded,
-                color: AppColors.primaryBright,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.alphaPct(0.2),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          s.source.shortBadge,
-                          style: const TextStyle(
-                            color: AppColors.primaryBright,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          controller.currentDisplayTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    controller.currentDisplayTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.bodyStrong,
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${s.status.displayLabel} • Âm lượng ${s.isMuted ? 0 : s.volume}%',
+                    '${s.source.label} · ${s.status.displayLabel} · Âm lượng ${s.isMuted ? 0 : s.volume}%',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                    ),
+                    style: AppType.tabular(AppType.small),
                   ),
                 ],
               ),
@@ -112,28 +53,31 @@ class MiniPlayerBar extends StatelessWidget {
               onPressed: controller.previousItem,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              icon: const Icon(Icons.skip_previous_rounded,
-                  color: AppColors.textPrimary),
-              visualDensity: VisualDensity.compact,
+              icon: const Icon(
+                Icons.skip_previous_rounded,
+                color: AppColors.inkPrimary,
+              ),
             ),
             IconButton(
               onPressed: controller.togglePlayPause,
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
               icon: Icon(
-                isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
-                color: AppColors.primaryBright,
-                size: 32,
+                isPlaying
+                    ? Icons.pause_circle_filled_rounded
+                    : Icons.play_circle_filled_rounded,
+                color: AppColors.accent,
+                size: 34,
               ),
-              visualDensity: VisualDensity.compact,
             ),
             IconButton(
               onPressed: controller.nextItem,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              icon: const Icon(Icons.skip_next_rounded,
-                  color: AppColors.textPrimary),
-              visualDensity: VisualDensity.compact,
+              icon: const Icon(
+                Icons.skip_next_rounded,
+                color: AppColors.inkPrimary,
+              ),
             ),
           ],
         ),

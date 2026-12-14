@@ -43,7 +43,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       backgroundColor: AppColors.bgSurface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => _QrResultSheet(
         payload: payload,
@@ -74,12 +74,14 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.bgSurface,
-        title: const Text('Nhập chuỗi QR thủ công'),
+        title: const Text('Nhập chuỗi QR thủ công', style: AppType.heading),
         content: TextField(
           controller: textCtrl,
+          style: AppType.body,
           maxLines: 3,
           decoration: const InputDecoration(
-            hintText: 'WIFI:T:WPA;S:TenWiFi;P:MatKhau;;\nhoặc BT:NAME=ESP32-BT;MAC=AA:BB:CC:11:22:33',
+            hintText:
+                'WIFI:T:WPA;S:TenWiFi;P:MatKhau;;\nhoặc BT:NAME=ESP32-BT;MAC=AA:BB:CC:11:22:33',
           ),
         ),
         actions: [
@@ -103,11 +105,12 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.bgCanvas,
       appBar: AppBar(
-        title: const Text('Quét QR WiFi & Bluetooth'),
+        title: const Text('Quét QR WiFi và Bluetooth'),
         actions: [
           IconButton(
-            tooltip: 'Bật/tắt đèn flash',
+            tooltip: 'Bật hoặc tắt đèn flash',
             onPressed: () async {
               await _scannerController.toggleTorch();
               if (mounted) {
@@ -116,7 +119,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             },
             icon: Icon(
               _torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-              color: _torchOn ? AppColors.warning : AppColors.textPrimary,
+              color: _torchOn ? AppColors.accent : AppColors.inkPrimary,
             ),
           ),
           IconButton(
@@ -136,7 +139,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   controller: _scannerController,
                   onDetect: _onBarcodeDetected,
                   errorBuilder: (ctx, error, _) => Container(
-                    color: AppColors.bgDeep,
+                    color: AppColors.inkPrimary,
                     alignment: Alignment.center,
                     padding: const EdgeInsets.all(24),
                     child: Column(
@@ -144,72 +147,36 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       children: [
                         const Icon(
                           Icons.qr_code_scanner_rounded,
-                          size: 64,
-                          color: AppColors.primaryBright,
+                          size: 56,
+                          color: Colors.white,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Không thể mở camera trực tiếp trên thiết bị này.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppType.bodyStrong.copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Bạn vẫn có thể dùng nút "Quét thử (Demo)" hoặc nhập chuỗi QR bên dưới.\n(${error.errorCode.name})',
+                          'Bạn vẫn có thể dùng chế độ quét thử Demo hoặc nhập chuỗi QR bên dưới.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
+                          style: AppType.small.copyWith(
+                            color: Colors.white.alphaPct(0.72),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                // Scanner framing overlay
                 Center(
                   child: Container(
-                    width: 240,
-                    height: 240,
+                    width: 230,
+                    height: 230,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: AppColors.primaryBright,
+                        color: AppColors.accent,
                         width: 2.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.alphaPct(0.25),
-                          blurRadius: 24,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 20,
-                  right: 20,
-                  bottom: 18,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.bgDeep.alphaPct(0.84),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Text(
-                      'Hỗ trợ mã QR WiFi chuẩn (WIFI:T:WPA;S:...;P:...), mã QR Bluetooth (BT:NAME=...;MAC=...) và QR tổng hợp ESP32AUDIO.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
                       ),
                     ),
                   ),
@@ -218,56 +185,60 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             ),
           ),
           Container(
-            color: AppColors.bgSurface,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+            decoration: const BoxDecoration(
+              color: AppColors.bgSurface,
+              border: Border(top: BorderSide(color: AppColors.hairline)),
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Quét thử nhanh (Demo)',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                    const Expanded(
+                      child: Text(
+                        'Quét thử nhanh (Demo) hoặc nhập tay',
+                        style: AppType.bodyStrong,
                       ),
                     ),
-                    TextButton.icon(
+                    TextButton(
                       onPressed: _showManualPasteDialog,
-                      icon: const Icon(Icons.edit_note_rounded, size: 18),
-                      label: const Text('Nhập tay'),
+                      child: const Text('Nhập chuỗi QR'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                const SizedBox(height: 6),
+                const Text(
+                  'Hỗ trợ QR WiFi chuẩn (WIFI:T:WPA;S:...;P:...), QR Bluetooth (BT:NAME=...;MAC=...) và QR tổng hợp ESP32AUDIO.',
+                  style: AppType.small,
+                ),
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    ActionChip(
-                      avatar: const Icon(Icons.wifi_rounded,
-                          size: 16, color: AppColors.wifiGreen),
-                      label: const Text('QR WiFi chuẩn'),
-                      onPressed: () => _handleRawQr(
-                        'WIFI:T:WPA;S:Phong_Lab_VXL;P:esp32c3audio;;',
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => _handleRawQr(
+                          'WIFI:T:WPA;S:Phong_Lab_VXL;P:esp32c3audio;;',
+                        ),
+                        child: const Text('QR WiFi'),
                       ),
                     ),
-                    ActionChip(
-                      avatar: const Icon(Icons.bluetooth_rounded,
-                          size: 16, color: AppColors.warning),
-                      label: const Text('QR Bluetooth'),
-                      onPressed: () => _handleRawQr(
-                        'BT:NAME=ESP32-C3-BT-Audio;MAC=A4:C1:38:9F:22:01;PIN=0000',
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => _handleRawQr(
+                          'BT:NAME=ESP32-C3-BT-Audio;MAC=A4:C1:38:9F:22:01;PIN=0000',
+                        ),
+                        child: const Text('QR Bluetooth'),
                       ),
                     ),
-                    ActionChip(
-                      avatar: const Icon(Icons.qr_code_2_rounded,
-                          size: 16, color: AppColors.primaryBright),
-                      label: const Text('QR Combo WiFi + BT'),
-                      onPressed: () => _handleRawQr(
-                        'ESP32AUDIO:SSID=ESP32_Audio_Home;PASS=12345678;HOST=192.168.1.50;BT_NAME=ESP32-C3-BT-Audio;BT_MAC=A4:C1:38:9F:22:01',
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => _handleRawQr(
+                          'ESP32AUDIO:SSID=ESP32_Audio_Home;PASS=12345678;HOST=192.168.1.50;BT_NAME=ESP32-C3-BT-Audio;BT_MAC=A4:C1:38:9F:22:01',
+                        ),
+                        child: const Text('Combo WiFi+BT'),
                       ),
                     ),
                   ],
@@ -302,134 +273,65 @@ class _QrResultSheet extends StatelessWidget {
         children: [
           Center(
             child: Container(
-              width: 42,
+              width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: AppColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Icon(
-                isKnown ? Icons.verified_rounded : Icons.warning_amber_rounded,
-                color: isKnown ? AppColors.wifiGreen : AppColors.warning,
-                size: 26,
-              ),
-              const SizedBox(width: 10),
-              Text(
-                _titleForType(payload.type),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+          Text(_titleForType(payload.type), style: AppType.heading),
           const SizedBox(height: 14),
-          if (payload.hasWifi)
-            AppSurfaceCard(
-              backgroundColor: AppColors.bgCard,
-              margin: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.wifi_rounded,
-                          color: AppColors.wifiGreen, size: 18),
-                      SizedBox(width: 8),
-                      Text(
-                        'Cấu hình WiFi cho ESP32-C3',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text('SSID: ${payload.wifiSsid}',
-                      style: const TextStyle(color: AppColors.textPrimary)),
-                  Text(
-                    'Mật khẩu: ${(payload.wifiPassword ?? '').isEmpty ? '(Không có)' : '••••••••'} (${payload.wifiSecurity ?? 'WPA'})',
-                    style: const TextStyle(
-                        color: AppColors.textSecondary, fontSize: 13),
-                  ),
-                  if ((payload.espHost ?? '').isNotEmpty)
-                    Text(
-                      'Địa chỉ IP loa: ${payload.espHost}',
-                      style: const TextStyle(
-                          color: AppColors.primaryBright, fontSize: 13),
-                    ),
-                ],
-              ),
+          if (payload.hasWifi) ...[
+            const Text('Cấu hình WiFi cho ESP32-C3', style: AppType.bodyStrong),
+            const SizedBox(height: 4),
+            Text('SSID: ${payload.wifiSsid}', style: AppType.body),
+            Text(
+              'Bảo mật: ${payload.wifiSecurity ?? 'WPA'} · Mật khẩu: ${(payload.wifiPassword ?? '').isEmpty ? 'Không có' : 'Đã điền'}',
+              style: AppType.small,
             ),
-          if (payload.hasBluetooth)
-            AppSurfaceCard(
-              backgroundColor: AppColors.bgCard,
-              margin: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.bluetooth_connected_rounded,
-                          color: AppColors.warning, size: 18),
-                      SizedBox(width: 8),
-                      Text(
-                        'Module Bluetooth ngoài (Relay GPIO7)',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text('Tên thiết bị: ${payload.btName ?? 'ESP32-C3-BT'}',
-                      style: const TextStyle(color: AppColors.textPrimary)),
-                  if ((payload.btMac ?? '').isNotEmpty)
-                    Text(
-                      'Địa chỉ MAC: ${payload.btMac}',
-                      style: const TextStyle(
-                          color: AppColors.textSecondary, fontSize: 13),
-                    ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Khi xác nhận, loa sẽ bật Relay GPIO7 cấp nguồn cho module thu BT và chuyển chế độ phát sang Bluetooth.',
-                    style: TextStyle(
-                        color: AppColors.textSecondary, fontSize: 12),
-                  ),
-                ],
+            if ((payload.espHost ?? '').isNotEmpty)
+              Text(
+                'Địa chỉ IP loa: ${payload.espHost}',
+                style: AppType.tabular(AppType.small),
               ),
+            const SizedBox(height: 14),
+            const Divider(height: 1, color: AppColors.hairline),
+            const SizedBox(height: 14),
+          ],
+          if (payload.hasBluetooth) ...[
+            const Text('Module Bluetooth ngoài (Relay GPIO7)',
+                style: AppType.bodyStrong),
+            const SizedBox(height: 4),
+            Text('Tên thiết bị: ${payload.btName ?? 'ESP32-C3-BT'}',
+                style: AppType.body),
+            if ((payload.btMac ?? '').isNotEmpty)
+              Text('Địa chỉ MAC: ${payload.btMac}',
+                  style: AppType.tabular(AppType.small)),
+            const SizedBox(height: 4),
+            const Text(
+              'Loa sẽ bật Relay GPIO7 cấp nguồn cho module thu BT và chuyển chế độ phát sang Bluetooth.',
+              style: AppType.small,
             ),
-          if (!isKnown)
-            AppSurfaceCard(
-              backgroundColor: AppColors.bgCard,
-              child: Text(
-                'Nội dung QR chưa đúng định dạng WiFi/Bluetooth:\n${payload.raw}',
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
+            const SizedBox(height: 16),
+          ],
+          if (!isKnown) ...[
+            Text(
+              'Nội dung QR chưa đúng định dạng WiFi hoặc Bluetooth:\n${payload.raw}',
+              style: AppType.body.copyWith(color: AppColors.inkMuted),
             ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: FilledButton(
               onPressed: isKnown ? onConfirm : () => Navigator.of(context).pop(),
-              icon: Icon(isKnown ? Icons.bolt_rounded : Icons.close_rounded),
-              label: Text(isKnown ? 'Kết nối ngay' : 'Đóng'),
               style: FilledButton.styleFrom(
-                backgroundColor:
-                    isKnown ? AppColors.primary : AppColors.border,
                 padding: const EdgeInsets.symmetric(vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
               ),
+              child: Text(isKnown ? 'Kết nối ngay' : 'Đóng'),
             ),
           ),
         ],
@@ -444,7 +346,7 @@ class _QrResultSheet extends StatelessWidget {
       case QrPayloadType.bluetooth:
         return 'Phát hiện mã QR Bluetooth';
       case QrPayloadType.combined:
-        return 'Mã QR Combo WiFi & Bluetooth';
+        return 'Mã QR kết nối WiFi và Bluetooth';
       case QrPayloadType.unknown:
         return 'Không nhận diện được mã QR';
     }
