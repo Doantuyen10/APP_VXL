@@ -7,6 +7,7 @@ import 'package:esp32_audio_app/state/speaker_controller.dart';
 import 'package:esp32_audio_app/theme/app_theme.dart';
 import 'package:esp32_audio_app/widgets/lock_screen_popup_preview.dart';
 import 'package:esp32_audio_app/widgets/mini_player_bar.dart';
+import 'package:esp32_audio_app/widgets/tft_display_preview.dart';
 import 'package:esp32_audio_app/widgets/upload_progress_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -160,6 +161,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
                             ),
                             const SizedBox(width: 4),
                           ],
+                          IconButton(
+                            tooltip: 'Mô phỏng màn hình TFT 240×240',
+                            onPressed: () => TftDisplayPreview.show(context),
+                            icon: const Icon(
+                              Icons.smart_display_outlined,
+                              color: AppColors.inkPrimary,
+                              size: 21,
+                            ),
+                          ),
                           IconButton(
                             tooltip: 'Xem Pop-up màn hình khóa',
                             onPressed: () =>

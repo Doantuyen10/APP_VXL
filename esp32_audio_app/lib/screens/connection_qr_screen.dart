@@ -4,6 +4,7 @@ import 'package:esp32_audio_app/state/speaker_controller.dart';
 import 'package:esp32_audio_app/theme/app_theme.dart';
 import 'package:esp32_audio_app/utils/qr_parser.dart';
 import 'package:esp32_audio_app/widgets/lock_screen_popup_preview.dart';
+import 'package:esp32_audio_app/widgets/tft_display_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -174,15 +175,32 @@ class _ConnectionQrScreenState extends State<ConnectionQrScreen> {
                       style: AppType.small,
                     ),
                     const SizedBox(height: 10),
-                    TextButton.icon(
-                      onPressed: () => LockScreenPopupPreview.show(context),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('Xem thử pop-up màn hình khóa'),
+                    Wrap(
+                      spacing: 18,
+                      runSpacing: 8,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () => LockScreenPopupPreview.show(context),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: const Icon(Icons.visibility_outlined, size: 18),
+                          label: const Text('Xem thử pop-up màn hình khóa'),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => TftDisplayPreview.show(context),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon:
+                              const Icon(Icons.smart_display_outlined, size: 18),
+                          label: const Text('Xem mô phỏng màn hình TFT 240×240'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
