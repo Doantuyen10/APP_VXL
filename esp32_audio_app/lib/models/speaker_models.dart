@@ -298,12 +298,17 @@ class SpeakerState {
     required this.volume,
     required this.isMuted,
     required this.wifiConnected,
+    required this.apModeActive,
     required this.wifiSsid,
     required this.wifiRssi,
     required this.espIp,
     required this.isDemoMode,
     required this.freeHeapKb,
+    required this.minFreeHeapKb,
     required this.largestBlockKb,
+    required this.underrunCount,
+    required this.lastCmdLatencyMs,
+    required this.lastUploadKbps,
     required this.sdUsedMb,
     required this.sdTotalMb,
     required this.btConnected,
@@ -319,12 +324,17 @@ class SpeakerState {
   final int volume;
   final bool isMuted;
   final bool wifiConnected;
+  final bool apModeActive;
   final String wifiSsid;
   final int wifiRssi;
   final String espIp;
   final bool isDemoMode;
   final int freeHeapKb;
+  final int minFreeHeapKb;
   final int largestBlockKb;
+  final int underrunCount;
+  final int lastCmdLatencyMs;
+  final int lastUploadKbps;
   final double sdUsedMb;
   final double sdTotalMb;
   final bool btConnected;
@@ -341,12 +351,17 @@ class SpeakerState {
       volume: 65,
       isMuted: false,
       wifiConnected: true,
+      apModeActive: false,
       wifiSsid: 'ESP32_Audio_Home',
       wifiRssi: -54,
       espIp: '192.168.1.50',
       isDemoMode: true,
       freeHeapKb: 142,
+      minFreeHeapKb: 118,
       largestBlockKb: 96,
+      underrunCount: 0,
+      lastCmdLatencyMs: 24,
+      lastUploadKbps: 192,
       sdUsedMb: 428.5,
       sdTotalMb: 15200.0,
       btConnected: false,
@@ -364,12 +379,17 @@ class SpeakerState {
     int? volume,
     bool? isMuted,
     bool? wifiConnected,
+    bool? apModeActive,
     String? wifiSsid,
     int? wifiRssi,
     String? espIp,
     bool? isDemoMode,
     int? freeHeapKb,
+    int? minFreeHeapKb,
     int? largestBlockKb,
+    int? underrunCount,
+    int? lastCmdLatencyMs,
+    int? lastUploadKbps,
     double? sdUsedMb,
     double? sdTotalMb,
     bool? btConnected,
@@ -386,12 +406,17 @@ class SpeakerState {
       volume: volume ?? this.volume,
       isMuted: isMuted ?? this.isMuted,
       wifiConnected: wifiConnected ?? this.wifiConnected,
+      apModeActive: apModeActive ?? this.apModeActive,
       wifiSsid: wifiSsid ?? this.wifiSsid,
       wifiRssi: wifiRssi ?? this.wifiRssi,
       espIp: espIp ?? this.espIp,
       isDemoMode: isDemoMode ?? this.isDemoMode,
       freeHeapKb: freeHeapKb ?? this.freeHeapKb,
+      minFreeHeapKb: minFreeHeapKb ?? this.minFreeHeapKb,
       largestBlockKb: largestBlockKb ?? this.largestBlockKb,
+      underrunCount: underrunCount ?? this.underrunCount,
+      lastCmdLatencyMs: lastCmdLatencyMs ?? this.lastCmdLatencyMs,
+      lastUploadKbps: lastUploadKbps ?? this.lastUploadKbps,
       sdUsedMb: sdUsedMb ?? this.sdUsedMb,
       sdTotalMb: sdTotalMb ?? this.sdTotalMb,
       btConnected: btConnected ?? this.btConnected,

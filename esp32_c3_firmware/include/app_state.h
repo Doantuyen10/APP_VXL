@@ -47,17 +47,29 @@ enum DirtyFlags : uint16_t {
 enum CommandType : uint8_t {
   CMD_NONE = 0,
   CMD_TOGGLE_PLAY_PAUSE,
+  CMD_PLAY,
+  CMD_PAUSE,
+  CMD_STOP,
   CMD_SET_SOURCE,
   CMD_NEXT_ITEM,
   CMD_PREV_ITEM,
   CMD_SELECT_INDEX,
+  CMD_PLAY_TRACK_NAME,
+  CMD_PLAY_RADIO_URL,
   CMD_VOLUME_DELTA,
   CMD_SET_VOLUME,
+  CMD_MUTE,
+  CMD_UPLOAD_BEGIN,
+  CMD_UPLOAD_END,
+  CMD_WIFI_CONFIG,
 };
 
 struct ControlCommand {
   CommandType type;
   int32_t value;
+  uint32_t enqueuedAtMs;
+  char arg[96];
+  char arg2[64];
 };
 
 struct SharedAppState {
@@ -69,10 +81,12 @@ struct SharedAppState {
   uint8_t volume;         // 0..100
   bool muted;
   bool wifiConnected;
+  bool apModeActive;
   int8_t wifiRssi;        // dBm
   char wifiSsid[33];
   char wifiPass[33];
   char espIp[20];
+  bool btConnected;
   char btName[32];
   char btMac[20];
 
@@ -90,6 +104,16 @@ struct SharedAppState {
   char uploadFile[64];
   uint8_t uploadPercent;  // 0..100
   uint16_t uploadKbps;
+
+  // Storage & Section 11 Evaluation Metrics
+  float sdUsedMb;
+  float sdTotalMb;
+  uint16_t freeHeapKb;
+  uint16_t minFreeHeapKb;
+  uint16_t largestBlockKb;
+  uint32_t underrunCount;
+  uint16_t lastCmdLatencyMs;
+  uint16_t lastUploadKbps;
 
   uint16_t dirtyFlags;
 };

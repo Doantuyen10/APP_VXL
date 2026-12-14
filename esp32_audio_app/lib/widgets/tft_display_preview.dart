@@ -44,6 +44,7 @@ class _TftDisplayPreviewState extends State<TftDisplayPreview> {
   int _menuIndex = 0;
   int _listIndex = 0;
   int _qrMode = 0; // 0: Combo, 1: WiFi, 2: Bluetooth
+  bool _lastUploadActive = false;
 
   void _rotateEncoder(SpeakerController controller, int delta) {
     if (_screen == TftSimScreen.nowPlaying) {
@@ -114,6 +115,15 @@ class _TftDisplayPreviewState extends State<TftDisplayPreview> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<SpeakerController>();
+    final isUploading = controller.uploadTask.isActive;
+    if (isUploading && !_lastUploadActive) {
+      _screen = TftSimScreen.upload;
+    } else if (!isUploading &&
+        _lastUploadActive &&
+        _screen == TftSimScreen.upload) {
+      _screen = TftSimScreen.nowPlaying;
+    }
+    _lastUploadActive = isUploading;
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),

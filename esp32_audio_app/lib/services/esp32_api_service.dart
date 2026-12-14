@@ -11,10 +11,15 @@ class Esp32StatusPayload {
     required this.volume,
     required this.isMuted,
     required this.wifiConnected,
+    required this.apModeActive,
     required this.wifiSsid,
     required this.wifiRssi,
     required this.freeHeapKb,
+    required this.minFreeHeapKb,
     required this.largestBlockKb,
+    required this.underrunCount,
+    required this.lastCmdLatencyMs,
+    required this.lastUploadKbps,
     this.currentTrackId,
     this.currentStationId,
     this.sdUsedMb,
@@ -28,10 +33,15 @@ class Esp32StatusPayload {
   final int volume;
   final bool isMuted;
   final bool wifiConnected;
+  final bool apModeActive;
   final String wifiSsid;
   final int wifiRssi;
   final int freeHeapKb;
+  final int minFreeHeapKb;
   final int largestBlockKb;
+  final int underrunCount;
+  final int lastCmdLatencyMs;
+  final int lastUploadKbps;
   final String? currentTrackId;
   final String? currentStationId;
   final double? sdUsedMb;
@@ -46,10 +56,15 @@ class Esp32StatusPayload {
       volume: (json['volume'] as num?)?.toInt().clamp(0, 100) ?? 65,
       isMuted: json['muted'] == true,
       wifiConnected: json['wifiConnected'] != false,
+      apModeActive: json['apModeActive'] == true,
       wifiSsid: (json['wifiSsid'] ?? 'ESP32_WiFi').toString(),
       wifiRssi: (json['rssi'] as num?)?.toInt() ?? -58,
       freeHeapKb: (json['freeHeapKb'] as num?)?.toInt() ?? 130,
+      minFreeHeapKb: (json['minFreeHeapKb'] as num?)?.toInt() ?? 112,
       largestBlockKb: (json['largestBlockKb'] as num?)?.toInt() ?? 84,
+      underrunCount: (json['underrunCount'] as num?)?.toInt() ?? 0,
+      lastCmdLatencyMs: (json['lastCmdLatencyMs'] as num?)?.toInt() ?? 0,
+      lastUploadKbps: (json['lastUploadKbps'] as num?)?.toInt() ?? 0,
       currentTrackId: json['trackId']?.toString(),
       currentStationId: json['stationId']?.toString(),
       sdUsedMb: (json['sdUsedMb'] as num?)?.toDouble(),
@@ -83,7 +98,8 @@ class Esp32ApiService {
     return Esp32StatusPayload.fromJson(json);
   }
 
-  Future<void> sendCommand(String host, Map<String, dynamic> payload) async {
+  Future<int> sendCommand(String host, Map<String, dynamic> payload) async {
+    final sw = Stopwatch()..start();
     final response = await _client
         .post(
           _uri(host, '/cmd'),
@@ -91,7 +107,9 @@ class Esp32ApiService {
           body: jsonEncode(payload),
         )
         .timeout(_timeout);
+    sw.stop();
     _ensureSuccess(response, 'POST /cmd');
+    return sw.elapsedMilliseconds;
   }
 
   Future<List<TrackItem>> fetchTracks(String host) async {

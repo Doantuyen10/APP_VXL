@@ -265,6 +265,27 @@ class _ConnectionQrScreenState extends State<ConnectionQrScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () async {
+                        _ipCtrl.text = '192.168.4.1';
+                        await controller.connectToApSetupMode();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Đã chuyển sang IP cấu hình AP (192.168.4.1)',
+                            ),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Kết nối nhanh chế độ AP (192.168.4.1)'),
+                    ),
                   ],
                 ),
               ),
@@ -372,44 +393,58 @@ class _ConnectionQrScreenState extends State<ConnectionQrScreen> {
               ),
               const Divider(height: 1, color: AppColors.hairline),
 
-              // 5. ESP32-C3 Memory Telemetry (plain typographic grid, zero nested boxes)
+              // 5. Section 11 Evaluation Telemetry (plain typographic grid, zero nested boxes)
               Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Bộ nhớ hệ thống ESP32-C3 (400 KB SRAM)',
+                      'Thông số đánh giá ESP32-C3 (400 KB SRAM)',
                       style: AppType.bodyStrong,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Heap trống', style: AppType.small),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${s.freeHeapKb} KB',
-                                style: AppType.tabular(AppType.heading),
-                              ),
-                            ],
+                          child: _DiagMetric(
+                            label: 'Heap trống',
+                            value: '${s.freeHeapKb} KB',
                           ),
                         ),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Khối liên tục lớn nhất',
-                                  style: AppType.small),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${s.largestBlockKb} KB',
-                                style: AppType.tabular(AppType.heading),
-                              ),
-                            ],
+                          child: _DiagMetric(
+                            label: 'Heap tối thiểu',
+                            value: '${s.minFreeHeapKb} KB',
+                          ),
+                        ),
+                        Expanded(
+                          child: _DiagMetric(
+                            label: 'Khối liên tục',
+                            value: '${s.largestBlockKb} KB',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _DiagMetric(
+                            label: 'Underrun',
+                            value: '${s.underrunCount}',
+                          ),
+                        ),
+                        Expanded(
+                          child: _DiagMetric(
+                            label: 'Độ trễ lệnh',
+                            value: '${s.lastCmdLatencyMs} ms',
+                          ),
+                        ),
+                        Expanded(
+                          child: _DiagMetric(
+                            label: 'Tốc độ upload',
+                            value: '${s.lastUploadKbps} KB/s',
                           ),
                         ),
                       ],
@@ -420,6 +455,28 @@ class _ConnectionQrScreenState extends State<ConnectionQrScreen> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _DiagMetric extends StatelessWidget {
+  const _DiagMetric({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppType.small),
+        const SizedBox(height: 2),
+        Text(value, style: AppType.tabular(AppType.heading)),
       ],
     );
   }

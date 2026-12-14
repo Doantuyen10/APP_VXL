@@ -261,9 +261,29 @@ class SpeakerController extends ChangeNotifier {
     } else {
       _startPolling();
       await refreshFromEsp();
+      await rescanSd();
+      await refreshRadiosFromEsp();
     }
     _syncMediaPopup();
     notifyListeners();
+  }
+
+  Future<void> connectToApSetupMode() async {
+    await updateEspIp('192.168.4.1');
+    await setDemoMode(false);
+  }
+
+  Future<void> refreshRadiosFromEsp() async {
+    if (_state.isDemoMode) return;
+    try {
+      final fetched = await _api.fetchRadioStations(_state.espIp);
+      if (fetched.isNotEmpty) {
+        _stations
+          ..clear()
+          ..addAll(fetched);
+        notifyListeners();
+      }
+    } catch (_) {}
   }
 
   Future<void> updateEspIp(String ip) async {
@@ -301,10 +321,19 @@ class SpeakerController extends ChangeNotifier {
         volume: payload.volume,
         isMuted: payload.isMuted,
         wifiConnected: payload.wifiConnected,
+        apModeActive: payload.apModeActive,
         wifiSsid: payload.wifiSsid,
         wifiRssi: payload.wifiRssi,
         freeHeapKb: payload.freeHeapKb,
+        minFreeHeapKb: payload.minFreeHeapKb,
         largestBlockKb: payload.largestBlockKb,
+        underrunCount: payload.underrunCount,
+        lastCmdLatencyMs: payload.lastCmdLatencyMs > 0
+            ? payload.lastCmdLatencyMs
+            : _state.lastCmdLatencyMs,
+        lastUploadKbps: payload.lastUploadKbps > 0
+            ? payload.lastUploadKbps
+            : _state.lastUploadKbps,
         currentTrackId: payload.currentTrackId ?? _state.currentTrackId,
         currentStationId: payload.currentStationId ?? _state.currentStationId,
         sdUsedMb: payload.sdUsedMb ?? _state.sdUsedMb,
@@ -822,8 +851,12 @@ class SpeakerController extends ChangeNotifier {
     _tracks.insert(0, newTrack);
 
     final addedMb = sizeBytes / (1024 * 1024);
+    final recordedKbps = _uploadTask.speedKbps > 0
+        ? _uploadTask.speedKbps.round()
+        : _state.lastUploadKbps;
     _state = _state.copyWith(
       sdUsedMb: (_state.sdUsedMb + addedMb).clamp(0.0, _state.sdTotalMb),
+      lastUploadKbps: recordedKbps,
     );
   }
 
@@ -906,11 +939,12 @@ class SpeakerController extends ChangeNotifier {
   Future<void> _dispatchCmd(Map<String, dynamic> payload) async {
     if (_state.isDemoMode) return;
     try {
-      await _api.sendCommand(_state.espIp, payload);
-      if (_state.lastSyncError != null) {
-        _state = _state.copyWith(clearSyncError: true);
-        notifyListeners();
-      }
+      final latencyMs = await _api.sendCommand(_state.espIp, payload);
+      _state = _state.copyWith(
+        lastCmdLatencyMs: latencyMs,
+        clearSyncError: true,
+      );
+      notifyListeners();
     } catch (e) {
       _state = _state.copyWith(
         lastSyncError: 'Lỗi gửi lệnh tới ${_state.espIp}: $e',

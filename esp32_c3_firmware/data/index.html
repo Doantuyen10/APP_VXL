@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Audio</title>
+<style>
+:root{
+  --bg:#F2F3F5;--sf:#FFFFFF;--well:#E6E8EC;--line:#D8DCE3;
+  --ink:#111317;--muted:#525866;--acc:#E6481F;--ok:#15803D;--err:#B91C1C;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;
+}
+header{
+  border-bottom:1px solid var(--line);background:var(--bg);
+  position:sticky;top:0;z-index:10;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.nav{
+  min-height:56px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+}
+.tabs{display:flex;align-items:center;gap:20px}
+@media(max-width:680px){
+  .nav{padding:10px 0 0;gap:6px}
+  .tabs{order:3;width:100%;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:2px}
+}
+.brand{font-size:20px;font-weight:700;letter-spacing:-0.4px;margin-right:auto;white-space:nowrap}
+.tab{
+  background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px;
+  font-size:15px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;
+  transition:color .16s cubic-bezier(.22,1,.36,1),border-color .16s cubic-bezier(.22,1,.36,1);
+}
+.tab.active{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+.net{font-size:13px;color:var(--muted);white-space:nowrap}
+main{padding:24px 0 48px}
+h1{margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-0.7px;line-height:1.15}
+h2{margin:0 0 12px;font-size:20px;font-weight:600;letter-spacing:-0.4px}
+.sub{margin:0;font-size:15px;color:var(--muted)}
+.sm{font-size:13px;color:var(--muted)}
+.seg{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+  background:var(--well);padding:3px;border-radius:10px;margin-bottom:22px;
+}
+.seg button{
+  border:0;background:transparent;padding:9px 8px;border-radius:8px;
+  font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;
+}
+.seg button.active{
+  background:var(--sf);color:var(--ink);font-weight:600;
+  box-shadow:0 1px 3px rgba(17,19,23,.08);
+}
+.deck{
+  display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center;
+}
+@media(max-width:680px){.deck{grid-template-columns:1fr;gap:20px;text-align:center}.ctl{justify-content:center}}
+.platter{
+  width:220px;height:220px;margin:0 auto;border-radius:20px;background:var(--well);
+  display:grid;place-items:center;
+}
+.ctl{display:flex;align-items:center;gap:18px;margin:20px 0}
+.btn-rnd{
+  width:46px;height:46px;border-radius:50%;border:0;background:var(--well);
+  color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;
+  display:grid;place-items:center;
+}
+.btn-play{
+  width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);
+  color:#fff;font-size:15px;font-weight:700;cursor:pointer;
+  display:grid;place-items:center;
+}
+.hr{height:1px;background:var(--line);border:0;margin:18px 0}
+.vol-hd{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px}
+.vol-hd span:last-child{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer}
+.sheet{background:var(--sf);border-radius:12px;overflow:hidden}
+.row{
+  display:flex;align-items:center;gap:12px;padding:13px 16px;
+  border-bottom:1px solid var(--line);cursor:pointer;
+}
+.row:last-child{border-bottom:0}
+.bar{width:3px;height:30px;border-radius:2px;background:transparent;flex-shrink:0}
+.row.on .bar{background:var(--acc)}
+.row.on .rt{color:var(--acc)}
+.rt{font-size:15px;font-weight:600}
+.rm{margin-left:auto;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 8px}
+.rm:hover{color:var(--err)}
+.field{
+  width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;
+  background:var(--sf);font-size:15px;color:var(--ink);margin-bottom:10px;
+}
+.cta{
+  border:0;border-radius:10px;background:var(--acc);color:#fff;
+  padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;
+}
+.out{
+  border:1px solid var(--line);border-radius:10px;background:var(--sf);
+  color:var(--ink);padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;
+}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:8px 0}
+.prog>div{height:100%;background:var(--acc);width:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px}
+@media(max-width:560px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.mv{font-size:20px;font-weight:600;letter-spacing:-0.4px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">ESP32 Audio</div>
+    <div class="tabs">
+      <button class="tab active" data-p="play" onclick="go('play')">Phát nhạc</button>
+      <button class="tab" data-p="sd" onclick="go('sd')">Thẻ SD</button>
+      <button class="tab" data-p="radio" onclick="go('radio')">Radio</button>
+      <button class="tab" data-p="sys" onclick="go('sys')">Kết nối</button>
+    </div>
+    <span class="net" id="netStat">Đang đồng bộ...</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="p-play">
+    <div class="deck">
+      <div class="platter">
+        <svg width="164" height="164" viewBox="0 0 164 164">
+          <circle cx="82" cy="82" r="74" fill="#FFFFFF" stroke="#D8DCE3" stroke-width="1.2"/>
+          <path id="dialBg" d="M 35 129 A 56 56 0 1 1 129 129" fill="none" stroke="#E6E8EC" stroke-width="4" stroke-linecap="round"/>
+          <path id="dialArc" d="" fill="none" stroke="#E6481F" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="82" cy="82" r="24" fill="#111317"/>
+          <circle id="dialDot" cx="82" cy="82" r="7" fill="#E6481F"/>
+        </svg>
+      </div>
+      <div>
+        <div class="seg" role="tablist">
+          <button id="m-sd" onclick="cmd({cmd:'set_source',source:'sd'})">Thẻ SD</button>
+          <button id="m-radio" class="active" onclick="cmd({cmd:'set_source',source:'radio'})">Radio</button>
+          <button id="m-bt" onclick="cmd({cmd:'set_source',source:'bt'})">Bluetooth</button>
+        </div>
+        <h1 id="title">Jazz FM</h1>
+        <p class="sub" id="subtitle">Đang phát · HTTP MP3</p>
+        <div class="ctl" id="ctlRow">
+          <button class="btn-rnd" onclick="cmd({cmd:'prev'})" title="Trước">&#9664;&#9664;</button>
+          <button class="btn-play" id="btnPlay" onclick="togglePlay()">&#10074;&#10074;</button>
+          <button class="btn-rnd" onclick="cmd({cmd:'next'})" title="Sau">&#9654;&#9654;</button>
+        </div>
+        <p class="sm hide" id="btNote">Bluetooth dùng module thu A2DP ngoài qua Relay GPIO7. Chọn bài và âm lượng thực hiện trên điện thoại.</p>
+        <hr class="hr">
+        <div class="vol-hd"><span>Âm lượng loa</span><span id="volLbl">65%</span></div>
+        <input type="range" id="volRange" min="0" max="100" value="65" oninput="setVol(this.value)">
+      </div>
+    </div>
+  </section>
+
+  <section id="p-sd" class="hide">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <h2 style="margin:0;flex:1">Thẻ nhớ MicroSD</h2>
+      <label class="cta" style="cursor:pointer">Tải nhạc lên loa
+        <input type="file" id="upFile" accept=".mp3,.wav" class="hide" onchange="pickFile(this.files[0])">
+      </label>
+    </div>
+    <p class="sm" id="sdMeta">Đang tải danh sách bài hát...</p>
+    <div id="upBox" class="sheet hide" style="padding:14px;margin:12px 0">
+      <div id="upName" style="font-weight:600"></div>
+      <div class="prog"><div id="upBar"></div></div>
+      <div class="sm" id="upStat">Đang chuẩn bị...</div>
+    </div>
+    <div class="sheet" id="sdList" style="margin-top:14px"></div>
+  </section>
+
+  <section id="p-radio" class="hide">
+    <h2>Radio Internet</h2>
+    <div class="sheet" style="padding:16px;margin-bottom:18px">
+      <input class="field" id="rName" placeholder="Tên đài Radio">
+      <input class="field" id="rUrl" placeholder="URL HTTP MP3 (http://...)" oninput="checkUrl(this.value)">
+      <div class="sm hide" id="rWarn" style="color:#B45309;margin-bottom:10px">ESP32-C3 tối ưu cho HTTP MP3 không TLS. Luồng HTTPS hoặc AAC có thể không giải mã được.</div>
+      <input class="field" id="rGenre" placeholder="Thể loại (tùy chọn)">
+      <button class="cta" onclick="addRadio()">Thêm kênh Radio</button>
+    </div>
+    <div class="sheet" id="radioList"></div>
+  </section>
+
+  <section id="p-sys" class="hide">
+    <h2>Kết nối WiFi và thông số hệ thống</h2>
+    <div class="sheet" style="padding:16px;margin-bottom:18px">
+      <p class="sm" style="margin:0 0 12px" id="wifiMeta">WiFi đang kết nối</p>
+      <input class="field" id="wSsid" placeholder="Tên WiFi (SSID)">
+      <input class="field" id="wPass" type="password" placeholder="Mật khẩu WiFi">
+      <button class="out" onclick="saveWifi()">Gửi cấu hình WiFi tới loa</button>
+    </div>
+    <div class="sheet">
+      <div class="metrics">
+        <div><div class="sm">Heap trống</div><div class="mv" id="mHeap">-- KB</div></div>
+        <div><div class="sm">Heap tối thiểu</div><div class="mv" id="mMinHeap">-- KB</div></div>
+        <div><div class="sm">Khối liên tục</div><div class="mv" id="mBlock">-- KB</div></div>
+        <div><div class="sm">Underrun</div><div class="mv" id="mUnder">0</div></div>
+        <div><div class="sm">Độ trễ lệnh</div><div class="mv" id="mLat">-- ms</div></div>
+        <div><div class="sm">Tốc độ upload</div><div class="mv" id="mUp">-- KB/s</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const state={source:'radio',status:'playing',volume:65};
+function go(id){
+  ['play','sd','radio','sys'].forEach(p=>{
+    document.getElementById('p-'+p).classList.toggle('hide',p!==id);
+  });
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.classList.toggle('active',b.dataset.p===id);
+  });
+  if(id==='sd')loadTracks();
+  if(id==='radio')loadRadios();
+}
+function normName(s){
+  const m={'à':'a','á':'a','ạ':'a','ả':'a','ã':'a','â':'a','ầ':'a','ấ':'a','ậ':'a','ẩ':'a','ẫ':'a','ă':'a','ằ':'a','ắ':'a','ặ':'a','ẳ':'a','ẵ':'a','è':'e','é':'e','ẹ':'e','ẻ':'e','ẽ':'e','ê':'e','ề':'e','ế':'e','ệ':'e','ể':'e','ễ':'e','ì':'i','í':'i','ị':'i','ỉ':'i','ĩ':'i','ò':'o','ó':'o','ọ':'o','ỏ':'o','õ':'o','ô':'o','ồ':'o','ố':'o','ộ':'o','ổ':'o','ỗ':'o','ơ':'o','ờ':'o','ớ':'o','ợ':'o','ở':'o','ỡ':'o','ù':'u','ú':'u','ụ':'u','ủ':'u','ũ':'u','ư':'u','ừ':'u','ứ':'u','ự':'u','ử':'u','ữ':'u','ỳ':'y','ý':'y','ỵ':'y','ỷ':'y','ỹ':'y','đ':'d'};
+  const dot=s.lastIndexOf('.');const ext=dot>0?s.slice(dot).toLowerCase():'.mp3';
+  const base=(dot>0?s.slice(0,dot):s).split('').map(c=>m[c]||m[c.toLowerCase()]?.toUpperCase()||c).join('');
+  return base.replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,54)+ext;
+}
+function arcPath(v){
+  if(v<=0)return '';
+  const a0=135*Math.PI/180, a1=(135+270*(v/100))*Math.PI/180;
+  const x0=82+56*Math.cos(a0), y0=82+56*Math.sin(a0);
+  const x1=82+56*Math.cos(a1), y1=82+56*Math.sin(a1);
+  return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A 56 56 0 ${(a1-a0)>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+async function poll(){
+  try{
+    const r=await fetch('/status');if(!r.ok)return;const d=await r.json();
+    Object.assign(state,d);
+    document.getElementById('netStat').textContent=(d.apModeActive?'AP Setup · ':'')+(d.wifiSsid||'ESP32')+' · '+(d.rssi||0)+' dBm';
+    document.getElementById('title').textContent=d.title||'ESP32 Audio';
+    document.getElementById('subtitle').textContent=(d.status==='playing'?'Đang phát':'Tạm dừng')+' · '+(d.subtitle||'');
+    ['sd','radio','bt'].forEach(k=>document.getElementById('m-'+k).classList.toggle('active',d.source===k));
+    const isBt=d.source==='bt';
+    document.getElementById('ctlRow').classList.toggle('hide',isBt);
+    document.getElementById('btNote').classList.toggle('hide',!isBt);
+    document.getElementById('btnPlay').innerHTML=d.status==='playing'?'&#10074;&#10074;':'&#9654;';
+    document.getElementById('volRange').value=d.volume;
+    document.getElementById('volLbl').textContent=(d.muted?'Tắt':d.volume+'%');
+    document.getElementById('dialArc').setAttribute('d',arcPath(d.muted?0:d.volume));
+    document.getElementById('wifiMeta').textContent=`WiFi: ${d.wifiSsid||'--'} · IP: ${d.espIp||'--'} · ${d.rssi||0} dBm`;
+    document.getElementById('mHeap').textContent=(d.freeHeapKb||'--')+' KB';
+    document.getElementById('mMinHeap').textContent=(d.minFreeHeapKb||'--')+' KB';
+    document.getElementById('mBlock').textContent=(d.largestBlockKb||'--')+' KB';
+    document.getElementById('mUnder').textContent=d.underrunCount??0;
+    document.getElementById('mLat').textContent=(d.lastCmdLatencyMs??'--')+' ms';
+    document.getElementById('mUp').textContent=(d.lastUploadKbps||'--')+' KB/s';
+  }catch(_){}
+}
+async function cmd(body){
+  try{await fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});poll();}catch(_){}
+}
+function togglePlay(){cmd({cmd:state.status==='playing'?'pause':'play'});}
+let vt;function setVol(v){document.getElementById('volLbl').textContent=v+'%';document.getElementById('dialArc').setAttribute('d',arcPath(v));clearTimeout(vt);vt=setTimeout(()=>cmd({cmd:'set_volume',volume:+v}),120);}
+async function loadTracks(){
+  try{
+    const r=await fetch('/tracks');const list=await r.json();
+    document.getElementById('sdMeta').textContent=`${list.length} tệp nhạc trên thẻ FAT32`;
+    document.getElementById('sdList').innerHTML=list.map(t=>`<div class="row ${state.trackId===t.id?'on':''}" onclick="cmd({cmd:'play_track',fileName:'${t.fileName}'})"><div class="bar"></div><div><div class="rt">${t.title||t.fileName}</div><div class="sm">${t.format} · ${(t.sizeBytes/1048576).toFixed(2)} MB · ${t.fileName}</div></div><button class="rm" onclick="event.stopPropagation();delTrack('${t.fileName}')">Xóa</button></div>`).join('');
+  }catch(_){}
+}
+async function delTrack(n){await fetch('/tracks?name='+encodeURIComponent(n),{method:'DELETE'});loadTracks();}
+function pickFile(f){
+  if(!f)return;const name=normName(f.name);
+  const box=document.getElementById('upBox');box.classList.remove('hide');
+  document.getElementById('upName').textContent='Đang tải: '+name;
+  const xhr=new XMLHttpRequest();const t0=Date.now();
+  xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded*100/e.total);const kb=(e.loaded/1024/((Date.now()-t0)/1000||1)).toFixed(0);document.getElementById('upBar').style.width=p+'%';document.getElementById('upStat').textContent=`${p}% · ${kb} KB/s`;}};
+  xhr.onload=()=>{document.getElementById('upStat').textContent='Tải lên hoàn tất';loadTracks();};
+  xhr.open('POST','/upload?name='+encodeURIComponent(name));
+  const fd=new FormData();fd.append('file',f,name);xhr.send(fd);
+}
+async function loadRadios(){
+  try{
+    const r=await fetch('/radio');const list=await r.json();
+    document.getElementById('radioList').innerHTML=list.map(s=>`<div class="row ${state.stationId===s.id?'on':''}" onclick="cmd({cmd:'play_radio',url:'${s.url}',name:'${s.name}'})"><div class="bar"></div><div><div class="rt">${s.name}</div><div class="sm">${s.genre} · ${s.url}</div></div>${s.isCustom?`<button class="rm" onclick="event.stopPropagation();delRadio('${s.id}')">Xóa</button>`:''}</div>`).join('');
+  }catch(_){}
+}
+function checkUrl(u){const l=u.toLowerCase();document.getElementById('rWarn').classList.toggle('hide',!(l.startsWith('https://')||l.endsWith('.aac')||l.endsWith('.m3u8')));}
+async function addRadio(){
+  const name=document.getElementById('rName').value.trim(),url=document.getElementById('rUrl').value.trim(),genre=document.getElementById('rGenre').value.trim();
+  if(!name||!url)return;
+  await fetch('/radio/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,url,genre})});
+  document.getElementById('rName').value='';document.getElementById('rUrl').value='';loadRadios();
+}
+async function delRadio(id){await fetch('/radio?id='+encodeURIComponent(id),{method:'DELETE'});loadRadios();}
+async function saveWifi(){
+  const ssid=document.getElementById('wSsid').value.trim(),password=document.getElementById('wPass').value;
+  if(!ssid)return;
+  await fetch('/wifi/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,password})});
+  poll();
+}
+document.getElementById('dialArc').setAttribute('d',arcPath(65));
+poll();setInterval(poll,1000);
+</script>
+</body>
+</html>
